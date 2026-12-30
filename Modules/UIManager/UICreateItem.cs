@@ -1,4 +1,6 @@
-﻿using UnityEditor;
+﻿#if UNITY_EDITOR
+using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace DCFrame {
@@ -22,7 +24,9 @@ namespace DCFrame {
             if (uiOrder == null) {
                 InstanceAndSetMono();
             }
-            uiOrder.SetOrder(orderValue);
+            if (uiOrder != null) {
+                uiOrder.SetOrder(orderValue);
+            }
         }
 
         /// <summary>
@@ -45,8 +49,13 @@ namespace DCFrame {
         }
 
         public void OnDestroy() {
-            if (goInstance) {
-                GameObject.DestroyImmediate(goInstance);
+            if (goInstance != null) {
+                if (Application.isPlaying) {
+                    GameObject.Destroy(goInstance);
+                } else {
+                    GameObject.DestroyImmediate(goInstance);
+                }
+                goInstance = null;
             }
         }
 
@@ -54,13 +63,24 @@ namespace DCFrame {
         /// 设置实例化并赋值UIMono
         /// </summary>
         private void InstanceAndSetMono() {
-#if UNITY_EDITOR
+            if (goItem == null) {
+                return;
+            }
             if (Application.isPlaying && !isPlayModeCreate) {
                 return;
             }
-            goInstance = PrefabUtility.InstantiatePrefab(goItem, this.transform) as GameObject;
-#endif
 
+            if (goInstance == null) {
+#if UNITY_EDITOR
+                if (!Application.isPlaying) {
+                    goInstance = PrefabUtility.InstantiatePrefab(goItem, this.transform) as GameObject;
+                } else {
+                    goInstance = GameObject.Instantiate(goItem, this.transform);
+                }
+#else
+                goInstance = GameObject.Instantiate(goItem, this.transform);
+#endif
+            }
 
             if (goInstance != null) {
                 uiMono = goInstance.GetComponent<UIMono>();
@@ -68,13 +88,11 @@ namespace DCFrame {
             }
         }
 
-#if UNITY_EDITOR
         /// <summary>
         /// 是否是运行模式就创建
         /// </summary>
         [SerializeField]
         private bool isPlayModeCreate = true;
-#endif
 
         protected override bool IsShowTool() {
             return false;

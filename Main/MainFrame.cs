@@ -1,6 +1,7 @@
 using System;
 using DCFrame.Foundation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DCFrame {
 	public class MainFrame : MonoSingleton<MainFrame> {
@@ -25,7 +26,7 @@ namespace DCFrame {
 		}
 
 		private void Update() {
-			if (Input.GetKeyDown(KeyCode.Escape)) {
+			if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) {
 				UIMgr.Instance.EscapeClose();
 			}
 		}
